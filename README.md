@@ -1,4 +1,4 @@
-# AdventOfCode2025 - c#
+# AdventOfCode2026 - c#
 
 Older hacker competing with his younger colleagues (again). We will see, how far this goes.
 
