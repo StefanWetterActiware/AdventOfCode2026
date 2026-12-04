@@ -41,7 +41,17 @@ static class Helper
 
     [DebuggerHidden]
     public static char[][] getInputAsCharArray(int tag, bool test = false){
-        var lines = getInputAsLines(tag, test);
+        return getAsCharArray(getInputAsLines(tag, test));
+    }
+
+    [DebuggerHidden]
+    public static char[][] getAsCharArray(string content){
+        var lines = content.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+        return getAsCharArray(lines);
+    }
+
+    [DebuggerHidden]
+    public static char[][] getAsCharArray(IEnumerable<string> lines){
         char[][] res = new char[lines.First().Length][];
         for (int i = 0; i < lines.Count(); i++)
         {
