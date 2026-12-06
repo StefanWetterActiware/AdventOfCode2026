@@ -81,7 +81,7 @@ static class Helper
 
     [DebuggerHidden]
     public static bool isOnGrid(char[][] lines, int x, int y){
-        return (x >= 0 && y >= 0 && y < lines.Length && x < lines.First().Length);
+        return (x >= 0 && y >= 0 && y < lines.Length && x < lines[y].Length);
     }
 
 }
