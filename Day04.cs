@@ -50,14 +50,14 @@ class Day04 {
     internal static void doit(){
         var lines = Helper.getInputAsLines(int.Parse(Helper.dayNoR.Match(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType.Name).Value));
 
-        lines = """
-rgbrgbrgbr
-?rv
-o??v???y
-??bg?v??
-??b?????
-???
-""".Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+//         lines = """
+// rgbrgbrgbr
+// ?rv
+// o??v???y
+// ??bg?v??
+// ??b?????
+// ???
+// """.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
 
         long sumA = 0;
         long sumB = 0;
