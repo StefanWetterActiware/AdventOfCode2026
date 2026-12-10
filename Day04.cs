@@ -47,6 +47,15 @@ class Day04 {
         return musterlen;
     }
 
+    // Source - https://stackoverflow.com/a/1450797
+    // Posted by Konstantin Spirin, modified by community. See post 'Timeline' for change history
+    // Retrieved 2026-12-10, License - CC BY-SA 3.0
+    static IEnumerable<string> Split(string str, int chunkSize)
+    {
+        return Enumerable.Range(0, str.Length / chunkSize)
+            .Select(i => str.Substring(i * chunkSize, chunkSize));
+    }
+
     internal static void doit(){
         var lines = Helper.getInputAsLines(int.Parse(Helper.dayNoR.Match(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType.Name).Value));
 
@@ -72,31 +81,36 @@ class Day04 {
         string partBForRegex = combinedBarcodePartB.Replace('?','.');
         Regex barcodeReg = new(partBForRegex, RegexOptions.Compiled);
 
-        for (int i = 25; i < 1000; i+=25) {
-            var muster = combinedBarcodePartB[..i];
-
-            List<int> alleIndex = new();
-            while (muster.Contains('?')) {
-                var nextInd = muster.IndexOf('?');
-                alleIndex.Add(nextInd);
-                var m = muster.Split('?', 2);
-                muster = m[0] + '.' + m[1];
-            }
-
-            char[] musterChars = muster.ToCharArray();
-
-            foreach (int index in alleIndex) {
-                foreach (var col in colors) {
-                    musterChars[index] = col;
-                    var s = new string(musterChars);
-
-                    // Console.WriteLine($"evaluating {s}");
-                    if (barcodeReg.IsMatch(printBarcode(s, combinedBarcodePartB.Length))) {
-                        Console.WriteLine("Hallo");
+        List<int> possibleLengthes = [];
+        var musterlen = 100;
+        while (true) {
+            //Idee: Wir suchen erstmal die Länge des Musters, indem wir alle Längen ausschließen, wo die vorgegebenen Buchstaben schon nicht auf jedes Stück passen
+            string muster = combinedBarcodePartB[..musterlen];
+            var bcParts = Split(combinedBarcodePartB, musterlen);
+            var killswitch = false;
+            for (int i = 0; i < musterlen; i++) {
+                if (muster[i] != '?') {
+                    if (bcParts.Any(a => a[i] != '?' && a[i] != muster[i])) {
+                        killswitch = true;
+                        break;
                     }
-                    //musterlen=Math.Min(musterlen, getMinInstructions(s));
                 }
             }
+
+            if (!killswitch) {
+                // Eine Länge die ein vielfaches von den bisherigen Längen ist, können wir ignorieren...
+                if (!possibleLengthes.Any(a => musterlen % a == 0)) {
+                    possibleLengthes.Add(musterlen);
+                    Console.WriteLine(musterlen);
+                }
+            }
+
+            // WIE das Muster aussieht, ist eigentlich egal... 
+            // Aber mit den Längen von oben wiederholen sich die Bedingungen, da das nur 1 ist, ist das Rätsel gelöst
+
+            if (musterlen > 9999) break;
+
+            musterlen++;
         }
 
         // Console.WriteLine($"result B: {getMinInstructions()}");
