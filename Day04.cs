@@ -5,6 +5,14 @@ class Day04 {
     internal static char[] colors = ['r', 'o', 'y', 'g', 'b', 'v'];
     internal static Regex firstQ = new("\\?", RegexOptions.Compiled);
 
+    internal static string printBarcode(string muster, int length) {
+        var teststr = muster;
+        while (teststr.Length < length) {
+            teststr += muster;
+        }
+        return teststr[..length];
+    }
+
     internal static long getMinInstructions(string barcode)
     {
         if (barcode.ToCharArray().Distinct().Count() == 1)
@@ -18,17 +26,9 @@ class Day04 {
             for (int i = 2; i < barcode.Length; i++)
             {
                 var muster = barcode[..i];
-                var teststr = muster;
-                while (teststr.Length < barcode.Length)
-                {
-                    teststr += muster;
-                    if (teststr.Length < barcode.Length)
-                        if (!teststr.Equals(barcode[..teststr.Length]))
-                            break;
-                }
-                if (teststr.Length >= barcode.Length)
-                    if (barcode.Equals(teststr[..barcode.Length]))
-                        return i;
+                var teststr = printBarcode(muster, barcode.Length);
+                if (barcode.Equals(teststr))
+                    return i;
             }
 
             //Kein Muster
@@ -40,7 +40,7 @@ class Day04 {
         foreach (var col in colors)
         {
             var teststr = firstQ.Replace(barcode, col+"", 1);
-            Console.WriteLine($"evaluating {teststr}");
+            // Console.WriteLine($"evaluating {teststr}");
             musterlen=Math.Min(musterlen, getMinInstructions(teststr!));
         }
 
@@ -62,12 +62,43 @@ class Day04 {
         long sumA = 0;
         long sumB = 0;
 
-        foreach (var line in lines)
-        {
+        foreach (var line in lines) {
             sumA += getMinInstructions(line);
         }
         
         Console.WriteLine($"result: {sumA}");
-        Console.WriteLine($"result B: {getMinInstructions(string.Join("", lines))}");
+
+        string combinedBarcodePartB = string.Join("", lines);
+        string partBForRegex = combinedBarcodePartB.Replace('?','.');
+        Regex barcodeReg = new(partBForRegex, RegexOptions.Compiled);
+
+        for (int i = 25; i < 1000; i+=25) {
+            var muster = combinedBarcodePartB[..i];
+
+            List<int> alleIndex = new();
+            while (muster.Contains('?')) {
+                var nextInd = muster.IndexOf('?');
+                alleIndex.Add(nextInd);
+                var m = muster.Split('?', 2);
+                muster = m[0] + '.' + m[1];
+            }
+
+            char[] musterChars = muster.ToCharArray();
+
+            foreach (int index in alleIndex) {
+                foreach (var col in colors) {
+                    musterChars[index] = col;
+                    var s = new string(musterChars);
+
+                    // Console.WriteLine($"evaluating {s}");
+                    if (barcodeReg.IsMatch(printBarcode(s, combinedBarcodePartB.Length))) {
+                        Console.WriteLine("Hallo");
+                    }
+                    //musterlen=Math.Min(musterlen, getMinInstructions(s));
+                }
+            }
+        }
+
+        // Console.WriteLine($"result B: {getMinInstructions()}");
     }
 }
