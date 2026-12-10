@@ -68,6 +68,6 @@ class Day04 {
         }
         
         Console.WriteLine($"result: {sumA}");
-        Console.WriteLine($"result B: {sumB}");
+        Console.WriteLine($"result B: {getMinInstructions(string.Join("", lines))}");
     }
 }
